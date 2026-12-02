@@ -4,12 +4,14 @@ const Form = () => {
   const [rating, setRating] = useState(null); //changed to null*
   const [showReviewForm, setShowReviewForm] = useState(false);//
   const [comment, setComment] = useState("");//
+  const [submitError, setSubmitError] = useState("");
   const[showReportForm, setShowReportForm] = useState(false);
   const[reportReviewIndex, setReportReviewIndex] = useState(null);// will have each comment have a report next to them
   const[reportReason, setReportReason] = useState("");
   const[reportMessage, setReportMessage] = useState("");
   const[reviews, setReviews] = useState([]);
- 
+  const [loadError, setLoadError] = useState("");
+  const [arcName, setArcName] = useState("Name of the Arc");
   const selectedSeason = {episodeStart: 1, episodeEnd: 12};// not set just example
   useEffect(() => {
     //This will ask the backend for the reviews and show them on the page
@@ -20,15 +22,18 @@ const Form = () => {
         //This will stop if the back end gets an error
         if (!response.ok) {
           console.error("Was not able to load reviews:", response.statusText);
+          setLoadError("We could not load the reviews.");
           return;
         }
         //Will help convert the backend into an something that can be displayed
         const arc = await response.json();
-        //will store the reviews so that it can be displayed
+        
+        setArcName(arc.name || "Name of the Arc");
         setReviews(arc.reviews);
       } catch (error) {
         //this will run if the backend is not reached
         console.error("Not able to reach the backend:", error);
+        setLoadError("We could not load the reviews.");
       }
       }
       //runs the function to load reviews
@@ -38,32 +43,46 @@ const Form = () => {
 
   //not above 
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  
+async function handleSubmit(event) {
+  event.preventDefault();
 
-    const params = new URLSearchParams({
-      rating: String(rating),
-      text: comment,
-    });
+  // Clear previous submission errors
+  setSubmitError("");
 
+  const params = new URLSearchParams({
+    rating: String(rating),
+    text: comment,
+  });
+
+  try {
     const response = await fetch(
       "http://127.0.0.1:8000/rate/yourname?" + params.toString(),
-      {method: "POST"}
+      { method: "POST" }
     );
+
+    // Handle a rejected review
     if (!response.ok) {
       console.error("Review submission failed:", response.statusText);
+      setSubmitError("Failed to submit review. Please try again.");
       return;
     }
 
     const data = await response.json();
 
-    console.log(data);
-
+    // Update reviews after successful submission
     setReviews(data.reviews);
     setComment("");
     setRating(null);
     setShowReviewForm(false);
-  };
+
+  } catch (error) {
+    // Handle backend/network failures
+    console.error("Review submission failed:", error);
+    setSubmitError("Failed to submit review. Please try again.");
+  }
+}
+
   //end of fix
   
   //When the form is submmited this will run
@@ -87,12 +106,14 @@ const Form = () => {
     <section className="reviews-section">
 
       <h2>
-        Name of the Arc
+        {arcName}
       </h2>
 
       <h3>
       Episodes in Arc {selectedSeason.episodeStart} - {selectedSeason.episodeEnd}
       </h3>
+
+      {loadError && <p role="alert">{loadError}</p>}
 
       {/* Groups of the episdoe ranges in the seasons. */}
       <article> 
@@ -127,20 +148,24 @@ const Form = () => {
           onChange={(event) => setReportReason(event.target.value)}
          />
          {/* this will display a message that the report has been submitted */}
-         <button
+          <button
          type="button"
-         onClick={() => {
-          if (reportReason.trim()){
+         onClick={async () => {
+          if (reportReason.trim()) {
+            await fetch(
+              `http://127.0.0.1:8000/report/yourname?review_index=${reportReviewIndex}&details=${reportReason}`,
+              { method: "POST" }
+            );
+
             setReportMessage("Report has been submitted.");
             setReportReason("");
             setShowReportForm(false);
-          }else{
+          } else {
             setReportMessage("please give a reason why it is inappropriate");
           }
         }}
          >
-          {/* allows to cancel the report */}
-         Submit Report
+          Submit Report
          </button>
          <button
           type="button"
@@ -200,6 +225,9 @@ const Form = () => {
     }
     required
     />
+    {submitError && (
+  <p role="alert">{submitError}</p>
+)}
     <button type="submit">Submit Review</button> {/* will be the to submit the review */}
     <button type="button" onClick={() => {
       setShowReviewForm(false);

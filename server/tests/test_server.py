@@ -110,3 +110,15 @@ def test_rejects_whitespace_only_review(fake_supabase):
     )
 
     assert response.status_code == 422
+
+
+def test_report_endpoint_exists(fake_supabase):
+    response = client.post(
+        "/report/yourname",
+        params={
+            "review_index": 0,
+            "details": "Inappropriate content",
+        },
+    )
+
+    assert response.status_code == 200

@@ -124,3 +124,35 @@ async def addRating(arc_name: str, rating: int = 10, text: str = ""):
     arc.reviews.append(Review(rating=rating, text=text))
 
     return arc
+
+
+db_reports = []
+
+
+@app.post(PATH_PREFIX + "/report/{arc_name}")
+async def submitReport(arc_name: str, review_index: int, details: str):
+    key = arc_name.lower()
+    arc = get_arc_from_supabase(key)
+
+    if arc is None:
+        raise HTTPException(status_code=404, detail="Arc not found")
+
+    if review_index < 0 or review_index >= len(arc.reviews):
+        raise HTTPException(status_code=404, detail="Review not found")
+
+    if not details.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="Report details cannot be empty",
+        )
+
+    report = {
+        "arc": key,
+        "review_index": review_index,
+        "review": arc.reviews[review_index],
+        "details": details,
+    }
+
+    db_reports.append(report)
+
+    return report
