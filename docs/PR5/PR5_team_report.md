@@ -11,7 +11,7 @@
 
 **User story:** As a user, I want to report inappropriate reviews and have them reviewed by moderators, so that I can help keep the platform safe and trustworthy for everyone.
 
-**Feature Issue:** [Add GitHub feature issue link]
+**Feature Issue:** [Issue #154](https://github.com/rn727/arcanalyzer/issues/154)
 
 ### Acceptance Criteria
 
@@ -38,23 +38,23 @@
 
 ## 2. Top Risks
 
-### Risk 1: [Risk ID and Name]
+### Risk 1: KH-R1 - Submitted reports may be lost after a backend restart
 
-**Exposure:** [Value]
+**Exposure:** 1.6
 
-**Why it ranks highest:** 
+**Why it ranks highest:** This risk has the highest exposure because reports currently depend on backend storage, and losing submitted reports would prevent moderators from reviewing them.
 
-### Risk 2: [Risk ID and Name]
+### Risk 2: HA-R2 - Frontend, backend, and testing work may not integrate on time
 
-**Exposure:** [Value]
+**Exposure:** 1.5
 
-**Why it ranks highest:** 
+**Why it ranks highest:** This risk has a high exposure because the feature requires several team members to complete related parts, and delays or conflicting changes could prevent the full feature from working by the deadline.
 
-### Risk 3: [Risk ID and Name]
+### Risk 3: HA-R1 - Backend and database configuration may differ between teammates
 
-**Exposure:** [Value]
+**Exposure:** 1.2
 
-**Why it ranks highest:** 
+**Why it ranks highest:** This risk has a high exposure because configuration problems could prevent teammates from running or testing the feature. It is tied with SN-R1 at an exposure of 1.2. 
 
 ## 3. Change Control
 
@@ -62,15 +62,13 @@ Any proposed changes to the feature must first be documented in a GitHub Issue. 
 
 ## 4. Board Snapshot
 
-
+![Board Snapshot](screenshots/board.png)
 
 ## 5. Build Plan
 
-The team plans to complete the Moderator Report Management feature by December 10, 2026.
-
 | Team Member | Assigned Task | Deadline |
 |---|---|---|
-| Karan Hooda | task here | Dec 10 |
-| Sidharth Nair | task here | Dec 10 |
-| Nhan Nguyen | task here | Dec 10 |
-| Hamza Akbari | task here | Dec 10 |
+| Karan Hooda | Save submitted reports in persistent storage so they remain after a backend restart. | Dec 10 |
+| Sidharth Nair | Add frontend error handling so a failed report submission does not show a success message. | Dec 10 |
+| Nhan Nguyen | Create a simple moderator view that displays the submitted reports. | Dec 10 |
+| Hamza Akbari | Add a backend endpoint that returns the submitted reports to the moderator view. | Dec 10 |
