@@ -66,11 +66,9 @@ Any proposed changes to the feature must first be documented in a GitHub Issue. 
 
 ## 5. Build Plan
 
-The team plans to complete the Moderator Report Management feature by December 10, 2026.
-
 | Team Member | Assigned Task | Deadline |
 |---|---|---|
-| Karan Hooda | task here | Dec 10 |
-| Sidharth Nair | task here | Dec 10 |
-| Nhan Nguyen | task here | Dec 10 |
-| Hamza Akbari | task here | Dec 10 |
+| Karan Hooda | Save submitted reports in persistent storage so they remain after a backend restart. | Dec 10 |
+| Sidharth Nair | Add frontend error handling so a failed report submission does not show a success message. | Dec 10 |
+| Nhan Nguyen | Create a simple moderator view that displays the submitted reports. | Dec 10 |
+| Hamza Akbari | Add a backend endpoint that returns the submitted reports to the moderator view. | Dec 10 |
