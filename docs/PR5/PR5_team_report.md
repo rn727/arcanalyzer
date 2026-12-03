@@ -62,7 +62,7 @@ Any proposed changes to the feature must first be documented in a GitHub Issue. 
 
 ## 4. Board Snapshot
 
-
+![Board Snapshot](screenshots/board.png)
 
 ## 5. Build Plan
 
