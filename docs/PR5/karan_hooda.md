@@ -35,3 +35,21 @@
 **Exposure:** 0.75 days
 
 ---
+
+## RMMM for KH-R1
+
+**Owner:** Karan Hooda
+
+**Response:** Mitigate
+
+**Mitigation:** Store submitted reports in persistent backend storage instead of only keeping them in memory. Test the storage system to make sure reports are saved correctly.
+
+**Monitoring:** Check whether reports remain available after restarting the backend and watch for any storage errors.
+
+**Trigger:** Previously submitted reports disappear after a backend restart or fail to save correctly.
+
+**Management:** If reports are lost, investigate and fix the storage problem, then test it again before releasing the feature.
+
+**Status:** Open
+
+---
