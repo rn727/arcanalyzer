@@ -33,3 +33,17 @@
 **Cost:** 1.5 days
 
 **Exposure:** 0.9 days
+
+## RMMM for NN-R1
+
+**Owner:** Nhan Nguyen
+
+**Response:** Mitigate
+
+**Mitigation:** Before merging, run the frontend tests, backend tests, frontend build, and a manual test of submitting and retrieving a report. Verify that the deployed commit matches the tested commit.
+
+**Monitoring trigger:** The deployed site is running an older commit, the report request fails, or the report does not appear in the moderator view.
+
+**Management:** Stop the release, notify the team, identify the incorrect deployment or configuration, and redeploy the verified commit.
+
+**Status:** Watching
