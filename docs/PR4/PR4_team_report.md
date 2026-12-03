@@ -34,7 +34,7 @@ No regressions found.
 
 **Feature name:** Moderator Report Management
 
-**User story:** As a moderator, I want to view and manage reported reviews, so that I can identify inappropriate content and keep the platform safe for users.
+**User story:** As a user, I want to report inappropriate reviews and have them reviewed by moderators, so that I can help keep the platform safe and trustworthy for everyone.
 
 **Why we chose this feature:** We chose this feature because users can already report reviews, but there is currently no easy way for moderators to view and manage those reports. This feature would improve the existing reporting system and make it more useful.
 
