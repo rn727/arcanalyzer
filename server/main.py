@@ -130,8 +130,6 @@ async def addRating(arc_name: str, rating: int = 10, text: str = ""):
     return arc
 
 
-db_reports = []
-
 
 @app.post(PATH_PREFIX + "/report/{arc_name}")
 async def submitReport(arc_name: str, review_index: int, details: str):
@@ -157,6 +155,11 @@ async def submitReport(arc_name: str, review_index: int, details: str):
         "details": details,
     }
 
-    db_reports.append(report)
+    supabase.table("reports").insert({
+        "arc_key": key,
+        "review_index": review_index,
+        "details": details,
+        "status": "PENDING"
+    }).execute()
 
     return report
