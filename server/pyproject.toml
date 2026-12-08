@@ -11,6 +11,8 @@ dependencies = [
     "fastapi[server,standard]>=0.141.1",
     "httpx2>=2.13.1",
     "pytest>=9.1.1",
+    "python-dotenv>=1.2.4",
+    "supabase>=2.34.1",
 ]
 
 [project.scripts]

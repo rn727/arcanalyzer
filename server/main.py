@@ -1,8 +1,20 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from dotenv import load_dotenv
+from supabase import create_client
 import os
-import pickle
+
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
+supabase = (
+    create_client(SUPABASE_URL, SUPABASE_KEY)
+    if SUPABASE_URL and SUPABASE_KEY
+    else None
+)
 
 app = FastAPI()
 
@@ -14,9 +26,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 class Review(BaseModel):
-    rating: int # 0-10
+    rating: int
     text: str
+
 
 class Arc(BaseModel):
     name: str
@@ -24,53 +38,70 @@ class Arc(BaseModel):
     reviews: list[Review]
 
 
+PATH_PREFIX = ""
 
-default_db_arcs = {
-    "rentarcinfinity": Arc(
-        name="RAG Arc 893049013",
-        avgRating=0,
-        reviews=[Review(rating=0, text="nothing even happens")]
-    ),
-    "yourname": Arc(
-        name="Your Name",
-        avgRating=10,
-        reviews=[Review(rating=10, text="unbelievable.")]
+
+def get_arc_from_supabase(key: str):
+    if supabase is None:
+        raise RuntimeError("Missing Supabase environment variables")
+
+    arc_result = (
+        supabase
+        .table("arcs")
+        .select("key, name, avg_rating")
+        .eq("key", key)
+        .execute()
     )
-}
-if os.path.exists('arcdb.pkl'):
-    with open('arcdb.pkl', "rb") as f:
-        db_arcs = pickle.load(f)
-else:
-    db_arcs = default_db_arcs
 
-db_reports = []
+    if not arc_result.data:
+        return None
 
-def save_db():
-    with open('arcdb.pkl', "wb") as f:
-        pickle.dump(db_arcs, f)
+    arc_row = arc_result.data[0]
 
-PATH_PREFIX=""
+    reviews_result = (
+        supabase
+        .table("reviews")
+        .select("rating, text")
+        .eq("arc_key", key)
+        .order("id")
+        .execute()
+    )
 
-@app.get(PATH_PREFIX+"/arc/{arc_name}")
+    reviews = [
+        Review(rating=review["rating"], text=review["text"])
+        for review in reviews_result.data
+    ]
+
+    return Arc(
+        name=arc_row["name"],
+        avgRating=float(arc_row["avg_rating"]),
+        reviews=reviews,
+    )
+
+
+@app.get(PATH_PREFIX + "/arc/{arc_name}")
 async def getArc(arc_name: str):
     key = arc_name.lower()
+    arc = get_arc_from_supabase(key)
 
-    if key not in db_arcs:
+    if arc is None:
         raise HTTPException(status_code=404, detail="Arc not found")
 
-    return db_arcs[key]
+    return arc
 
-@app.post(PATH_PREFIX+"/rate/{arc_name}")
+
+@app.post(PATH_PREFIX + "/rate/{arc_name}")
 async def addRating(arc_name: str, rating: int = 10, text: str = ""):
     key = arc_name.lower()
+    arc = get_arc_from_supabase(key)
 
-    if key not in db_arcs:
+    if arc is None:
         raise HTTPException(status_code=404, detail="Arc not found")
 
     if len(text) > 500:
         raise HTTPException(
-        status_code=422,
-        detail="Review cannot exceed 500 characters"
+            status_code=422,
+            detail="Review cannot exceed 500 characters",
         )
 
     if text and not text.strip():
@@ -79,40 +110,53 @@ async def addRating(arc_name: str, rating: int = 10, text: str = ""):
             detail="Review text cannot be blank",
         )
 
-    arc = db_arcs[key]
-
-    #update average rating
     total_reviews = len(arc.reviews) + 1
     current_sum = arc.avgRating * len(arc.reviews)
-    arc.avgRating = (current_sum + rating) / total_reviews
+    new_average = (current_sum + rating) / total_reviews
+
+    supabase.table("reviews").insert({
+        "arc_key": key,
+        "rating": rating,
+        "text": text,
+    }).execute()
+
+    supabase.table("arcs").update({
+        "avg_rating": new_average,
+    }).eq("key", key).execute()
+
+    arc.avgRating = new_average
     arc.reviews.append(Review(rating=rating, text=text))
-    save_db()
+
     return arc
 
-## 89 report func
+
+db_reports = []
+
+
 @app.post(PATH_PREFIX + "/report/{arc_name}")
 async def submitReport(arc_name: str, review_index: int, details: str):
     key = arc_name.lower()
+    arc = get_arc_from_supabase(key)
 
-    if key not in db_arcs:
+    if arc is None:
         raise HTTPException(status_code=404, detail="Arc not found")
-
-    arc = db_arcs[key]
 
     if review_index < 0 or review_index >= len(arc.reviews):
         raise HTTPException(status_code=404, detail="Review not found")
 
     if not details.strip():
-        raise HTTPException(status_code=422, detail="Report details cannot be empty")
+        raise HTTPException(
+            status_code=422,
+            detail="Report details cannot be empty",
+        )
 
     report = {
         "arc": key,
         "review_index": review_index,
         "review": arc.reviews[review_index],
-        "details": details
+        "details": details,
     }
 
     db_reports.append(report)
 
     return report
-
