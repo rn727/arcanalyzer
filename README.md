@@ -70,6 +70,8 @@ uv --version
   .venv/Scripts/activate
   ```
 
+  ## IMPORTANT NOTE: NOW THAT THE BACKEND HAS BEEN MIGRATED, FURTHER BACKEND TESTING MUST BE DONE IN ORDER TO ENSURE PROPER REVIEW DATA FLOW FROM FRONTEND TO BACKEND ##
+
 3. Install dependencies using two terminals. Both terminals assume you start at the project root.
 
   - Terminal 1 (frontend):
