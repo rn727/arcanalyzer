@@ -22,7 +22,7 @@ ArcAnalyzer is a web application designed to help users find reviews and ratings
 
 - Frontend: JavaScript, Vite, React
 - Backend: Python, FastAPI
-- Database: Pickle
+- Database: Supabase (formerly Pickle)
 - Testing: Pytest
 
 ## Project Goal
