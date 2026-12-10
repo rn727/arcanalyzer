@@ -163,3 +163,18 @@ async def submitReport(arc_name: str, review_index: int, details: str):
     }).execute()
 
     return report
+    
+@app.get(PATH_PREFIX + "/reports")
+async def getReports():
+    if supabase is None:
+        raise RuntimeError("Missing Supabase environment variables")
+
+    reports_result = (
+        supabase
+        .table("reports")
+        .select("id, arc_key, review_index, details, status")
+        .order("id")
+        .execute()
+    )
+
+    return reports_result.data

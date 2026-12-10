@@ -122,3 +122,37 @@ def test_report_endpoint_exists(fake_supabase):
     )
 
     assert response.status_code == 200
+
+    # Moderators can retrieve submitted reports
+
+def test_get_reports_returns_submitted_reports(fake_supabase):
+    reports = [
+        {
+            "id": 1,
+            "arc_key": "yourname",
+            "review_index": 0,
+            "details": "Inappropriate content",
+            "status": "PENDING",
+        }
+    ]
+
+    main.supabase.table.return_value.select.return_value.order.return_value.execute.return_value = (
+        SimpleNamespace(data=reports)
+    )
+
+    response = client.get("/reports")
+
+    assert response.status_code == 200
+    assert response.json() == reports
+
+
+# The endpoint returns an empty list when there are no reports.
+def test_get_reports_returns_empty_list_when_no_reports(fake_supabase):
+    main.supabase.table.return_value.select.return_value.order.return_value.execute.return_value = (
+        SimpleNamespace(data=[])
+    )
+
+    response = client.get("/reports")
+
+    assert response.status_code == 200
+    assert response.json() == []
