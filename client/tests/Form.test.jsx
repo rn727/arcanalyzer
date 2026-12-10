@@ -184,6 +184,7 @@ test('sends report to backend', async () => {
         reviews: [{ rating: 10, text: 'unbelievable.' }]
       })
     })
+    .mockResolvedValueOnce({ ok: true })
 
   vi.stubGlobal('fetch', fetchMock)
 
@@ -206,6 +207,9 @@ test('sends report to backend', async () => {
   )
 
   expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(
+    await screen.findByText('Report has been submitted.')
+  ).toBeTruthy()
 })
 
 // final test for report submission failure
