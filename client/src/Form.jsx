@@ -150,21 +150,31 @@ async function handleSubmit(event) {
          {/* this will display a message that the report has been submitted */}
           <button
          type="button"
-         onClick={async () => {
-          if (reportReason.trim()) {
-            await fetch(
-              `http://127.0.0.1:8000/report/yourname?review_index=${reportReviewIndex}&details=${reportReason}`,
-              { method: "POST" }
-            );
+          onClick={async () => {
+            if (!reportReason.trim()) {
+              setReportMessage("please give a reason why it is inappropriate");
+              return;
+            }
 
-            setReportMessage("Report has been submitted.");
-            setReportReason("");
-            setShowReportForm(false);
-          } else {
-            setReportMessage("please give a reason why it is inappropriate");
-          }
-        }}
-         >
+            try {
+              const response = await fetch(
+                `http://127.0.0.1:8000/report/yourname?review_index=${reportReviewIndex}&details=${reportReason}`,
+                { method: "POST" }
+              );
+
+              if (!response.ok) {
+                setReportMessage("Failed to submit report. Please try again.");
+                return;
+              }
+
+              setReportMessage("Report has been submitted.");
+              setReportReason("");
+              setShowReportForm(false);
+            } catch {
+              setReportMessage("Failed to submit report. Please try again.");
+            }
+          }}
+    >
           Submit Report
          </button>
          <button
