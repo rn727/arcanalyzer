@@ -207,3 +207,34 @@ test('sends report to backend', async () => {
 
   expect(fetchMock).toHaveBeenCalledTimes(2)
 })
+
+// final test for report submission failure
+test('shows an error when report submission fails', async () => {
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        reviews: [{ rating: 10, text: 'unbelievable.' }]
+      })
+    })
+    .mockResolvedValueOnce({ ok: false })
+
+  vi.stubGlobal('fetch', fetchMock)
+
+  const user = userEvent.setup()
+  render(<Form />)
+
+  await user.click(await screen.findByRole('button', { name: 'Report' }))
+  await user.type(
+    screen.getByLabelText('What is the reason for this report?'),
+    'Inappropriate content'
+  )
+  await user.click(screen.getByRole('button', { name: 'Submit Report' }))
+
+  expect(
+    await screen.findByText('Failed to submit report. Please try again.')
+  ).toBeTruthy()
+
+  expect(screen.queryByText('Report has been submitted.')).toBeNull()
+})
+
