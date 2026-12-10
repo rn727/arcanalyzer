@@ -86,11 +86,11 @@ def test_valid_report_is_saved_to_reports_table(report_storage):
 
     fake_client.table.assert_called_once_with("reports")
     fake_table.insert.assert_called_once_with({
-        "arc_key": "yourname",
-        "review_index": 0,
-        "details": "Inappropriate content",
-        "status": "PENDING",
-    })
+    "arc_key": "yourname",
+    "review_index": 0,
+    "details": "Inappropriate content",
+    "status": "PENDING",
+    }, returning="minimal")
     fake_table.insert.return_value.execute.assert_called_once()
 
 

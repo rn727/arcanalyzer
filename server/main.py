@@ -115,10 +115,10 @@ async def addRating(arc_name: str, rating: int = 10, text: str = ""):
     new_average = (current_sum + rating) / total_reviews
 
     supabase.table("reviews").insert({
-        "arc_key": key,
-        "rating": rating,
-        "text": text,
-    }).execute()
+    "arc_key": key,
+    "rating": rating,
+    "text": text,
+    }, returning="minimal").execute()
 
     supabase.table("arcs").update({
         "avg_rating": new_average,
@@ -156,11 +156,11 @@ async def submitReport(arc_name: str, review_index: int, details: str):
     }
 
     supabase.table("reports").insert({
-        "arc_key": key,
-        "review_index": review_index,
-        "details": details,
-        "status": "PENDING"
-    }).execute()
+    "arc_key": key,
+    "review_index": review_index,
+    "details": details,
+    "status": "PENDING"
+    }, returning="minimal").execute()
 
     return report
     
